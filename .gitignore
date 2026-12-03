@@ -1,6 +1,18 @@
+# Python
 .venv/
-site/
+venv/
 __pycache__/
-.pytest_cache/
 *.pyc
+.pytest_cache/
+
+# Build output
+site/
+
+# Secrets and local config
 .env
+.env.*
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/

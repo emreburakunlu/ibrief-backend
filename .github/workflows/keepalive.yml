@@ -1,8 +1,11 @@
 name: Keepalive
 
-# GitHub disables scheduled workflows after 60 days without repo activity.
-# This pushes a timestamp commit once a month. build.yml has no `push` trigger,
-# so this commit cannot start a build (and GITHUB_TOKEN pushes never trigger workflows anyway).
+# GitHub disables scheduled workflows after 60 days without repository
+# activity. Scheduled runs of build.yml do not count as activity, so this
+# workflow adds an empty commit when the last commit is older than 30 days.
+# Pushes made with GITHUB_TOKEN do not trigger other workflows, so the commit
+# does not start a build. See "Scheduled builds and the keepalive commit" in
+# the README.
 
 on:
   schedule:
@@ -17,11 +20,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Commit keepalive timestamp
+      - name: Add an empty commit if the repository has been quiet
         run: |
-          date -u +"%Y-%m-%dT%H:%M:%SZ" > .keepalive
+          age_days=$(( ( $(date +%s) - $(git log -1 --format=%ct) ) / 86400 ))
+          if [ "$age_days" -lt 30 ]; then
+            echo "Last commit is $age_days days old; nothing to do."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .keepalive
-          git commit -m "chore: keepalive $(cat .keepalive)"
+          git commit --allow-empty -m "chore: keep scheduled workflows active"
           git push
