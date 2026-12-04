@@ -1,6 +1,6 @@
 # iBrief backend
 
-Generates `brief.json`, the shared half of the iBrief morning brief, and publishes it on GitHub Pages. The iOS app downloads this file and combines it with data that stays on the phone.
+Generates `brief.json`, the shared half of the iBrief morning brief, and publishes it on GitHub Pages. The iOS app downloads this file and combines it with data that stays on the phone. The app lives in [iBrief](https://github.com/emreburakunlu/iBrief).
 
 ## What it publishes
 
